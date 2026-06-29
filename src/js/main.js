@@ -37,7 +37,6 @@ import {
   displayMainSection,
   hiddenMainSection,
   emptyLogged,
-  openCustomFoodModal
 } from "./ui/components.js";
 
 import { formattedDate } from "./state/appState.js";
@@ -53,9 +52,6 @@ window.addEventListener("load", () => {
 
 const loading = loadingRecipes();
 const emptyState = emptyStateDesign();
-
-// Home
-
 const arieasBtns = document.getElementById("arieasBtns");
 const categoriesGrid = document.getElementById("categories-grid");
 const recipesGrid = document.getElementById("recipes-grid");
@@ -65,8 +61,35 @@ const searchInput = document.getElementById("search-input");
 const mealDetailsSection = document.getElementById("meal-details");
 const productsSection = document.getElementById("products-section");
 const foodlogSection = document.getElementById("foodlog-section");
+const navLinks = document.querySelectorAll(".nav-link");
+const menuBtn = document.getElementById("header-menu-btn");
+const closeBtn = document.getElementById("sidebar-close-btn");
+const sidebar = document.getElementById("sidebar");
+const overlay = document.getElementById("sidebar-overlay");
+const productCategoriesBtns = document.getElementById("product-categories");
+const productsCount = document.getElementById("products-count");
+const productsGrid = document.getElementById("products-grid");
+const searchProudect = document.getElementById("product-search-input");
+const searchProudectBtn = document.getElementById("search-product-btn");
+const barcodeInput = document.getElementById("barcode-input");
+const lookupBarcodeBtn = document.getElementById("lookup-barcode-btn");
+const loggedItemsList = document.getElementById("logged-items-list");
+const crearAllFoodLog = document.getElementById("clear-foodlog");
+const logMealShortcut = document.getElementById("log-meal-shortcut");
+const scanProductShortcut = document.getElementById("scan-product-shortcut");
+const customEntryShortcut = document.getElementById("custom-entry-shortcut");
+const foodName = document.getElementById("food-name");
+const foodCalories = document.getElementById("food-calories");
+const foodProtein = document.getElementById("food-protein");
+const foodCarbs = document.getElementById("food-carbs");
+const foodFat = document.getElementById("food-fat");
+const clearAllFoodLog = document.getElementById("clear-foodlog");
+const modal = document.getElementById("custom-food-modal");
+
 
 let allRecipesArr = [];
+let productCategories = [];
+let arrProuductCategory = [];
 
 async function initAreas() {
   const areas = await getAreas();
@@ -87,8 +110,8 @@ initCategories();
 async function initAllRecipes() {
   const category = await getAllRecipes();
   allRecipesArr = category.results;
-  displayAllRecipes(allRecipesArr , recipesGrid);
-};
+  displayAllRecipes(allRecipesArr, recipesGrid);
+}
 initAllRecipes();
 
 arieasBtns.addEventListener("click", async (e) => {
@@ -116,7 +139,7 @@ arieasBtns.addEventListener("click", async (e) => {
       const data = await getMealsByArea(area);
       if (data.results.length > 0) {
         allRecipesArr = data.results;
-        displayAllRecipes(allRecipesArr,recipesGrid);
+        displayAllRecipes(allRecipesArr, recipesGrid);
       } else {
         recipesGrid.innerHTML = emptyState;
         updateRecipesCount([]);
@@ -138,7 +161,7 @@ categoriesGrid.addEventListener("click", async (e) => {
     const data = await getMealsByCategory(category);
     if (data.results.length > 0) {
       allRecipesArr = data.results;
-      displayAllRecipes(allRecipesArr , recipesGrid);
+      displayAllRecipes(allRecipesArr, recipesGrid);
     } else {
       recipesGrid.innerHTML = emptyState;
     }
@@ -160,14 +183,14 @@ gridViewBtn.addEventListener("click", (e) => {
   listViewBtn.classList.remove("bg-white", "rounded-md", "shadow-sm");
 });
 
-listViewBtn.addEventListener("click",  (e) => {
+listViewBtn.addEventListener("click", (e) => {
   recipesGrid.classList.add("grid-cols-2");
   recipesGrid.classList.remove("grid-cols-4");
   listViewBtn.classList.add("bg-white", "rounded-md", "shadow-sm");
   gridViewBtn.classList.remove("bg-white", "rounded-md", "shadow-sm");
 });
 
-searchInput.addEventListener("input", async  (e) => {
+searchInput.addEventListener("input", async (e) => {
   const search = this.value.trim();
   if (search === "") {
     initAllRecipes();
@@ -178,7 +201,7 @@ searchInput.addEventListener("input", async  (e) => {
     const data = await searchMeals(search);
     if (data.results.length > 0) {
       allRecipesArr = data.results;
-      displayAllRecipes(allRecipesArr , recipesGrid);
+      displayAllRecipes(allRecipesArr, recipesGrid);
     } else {
       recipesGrid.innerHTML = emptyState;
       updateRecipesCount([]);
@@ -190,13 +213,12 @@ searchInput.addEventListener("input", async  (e) => {
   }
 });
 
-
 mealDetailsSection.style.display = "none";
 productsSection.style.display = "none";
 foodlogSection.style.display = "none";
 let detailsMealCalories = null;
 
-recipesGrid.addEventListener("click", async  (e) => {
+recipesGrid.addEventListener("click", async (e) => {
   const card = e.target.closest(".recipe-card");
   if (!card) return;
   const id = card.dataset.mealId;
@@ -204,16 +226,15 @@ recipesGrid.addEventListener("click", async  (e) => {
   const data = await getMealDetailsByID(id);
   hiddenMainSection();
   mealDetailsSection.style.display = "block";
-  mealDetailsSection.innerHTML =loading
-  detailsMealCalories = await displayMealDetailsByID(data.result , mealDetailsSection , detailsMealCalories );
+  mealDetailsSection.innerHTML = loading;
+  detailsMealCalories = await displayMealDetailsByID(
+    data.result,
+    mealDetailsSection,
+    detailsMealCalories,
+  );
   location.hash = "mealdetails";
 });
 
-const navLinks = document.querySelectorAll(".nav-link");
-const menuBtn = document.getElementById("header-menu-btn");
-const closeBtn = document.getElementById("sidebar-close-btn");
-const sidebar = document.getElementById("sidebar");
-const overlay = document.getElementById("sidebar-overlay");
 
 function openSidebar() {
   sidebar.classList.add("open");
@@ -237,7 +258,7 @@ function activeNav(index) {
 
   navLinks[index].classList.remove("text-gray-600", "hover:bg-gray-50");
   navLinks[index].classList.add("bg-emerald-50", "text-emerald-700");
-};
+}
 
 function showPage(index) {
   activeNav(index);
@@ -276,7 +297,7 @@ function showPage(index) {
   }
 
   closeSidebar();
-};
+}
 
 showPage(0);
 navLinks.forEach((link, index) => {
@@ -285,27 +306,14 @@ navLinks.forEach((link, index) => {
   });
 });
 
-// Proudects
-
-const productCategoriesBtns = document.getElementById("product-categories");
-const productsCount = document.getElementById("products-count");
-const productsGrid = document.getElementById("products-grid");
-const searchProudect = document.getElementById("product-search-input");
-const searchProudectBtn = document.getElementById("search-product-btn");
-const barcodeInput = document.getElementById("barcode-input");
-const lookupBarcodeBtn = document.getElementById("lookup-barcode-btn");
-
 productsGrid.innerHTML = emptyState;
-let productCategories = [];
-let arrProuductCategory = [];
 
 async function initproductCategories() {
   const categories = await getProductsCategories();
   productCategories.push(...categories.results);
-  displayCategories(productCategories ,productCategoriesBtns);
+  displayCategories(productCategories, productCategoriesBtns);
 }
 initproductCategories();
-
 
 productCategoriesBtns.addEventListener("click", async (e) => {
   const btn = e.target.closest(".product-category-btn");
@@ -315,7 +323,7 @@ productCategoriesBtns.addEventListener("click", async (e) => {
   try {
     const display = await getProductsByCatrgory(category);
     arrProuductCategory = display.results;
-    displayProudectsByCategory(arrProuductCategory ,productsGrid);
+    displayProudectsByCategory(arrProuductCategory, productsGrid);
     productsCount.innerHTML = `Search for products to see ${category}`;
   } catch {
     productsGrid.innerHTML = emptyState;
@@ -336,7 +344,7 @@ async function proudectSearch() {
     const data = await searchProudectByName(search);
     if (data.results.length > 0) {
       arrProuductCategory = data.results;
-      displayProudectsByCategory(arrProuductCategory ,productsGrid);
+      displayProudectsByCategory(arrProuductCategory, productsGrid);
       productsCount.innerHTML = `Found ${data.results.length} products`;
     } else {
       productsGrid.innerHTML = emptyState;
@@ -356,7 +364,6 @@ searchProudect.addEventListener("keydown", (e) => {
   }
 });
 
-
 async function proudectBarcode() {
   const search = barcodeInput.value.trim();
   if (search === "") {
@@ -370,7 +377,7 @@ async function proudectBarcode() {
     const data = await searchProudectBarcode(search);
     if (data.result) {
       arrProuductCategory = [data.result];
-      displayProudectsByCategory(arrProuductCategory ,productsGrid);
+      displayProudectsByCategory(arrProuductCategory, productsGrid);
       productsCount.innerHTML = `Found 1 products`;
     } else {
       productsGrid.innerHTML = emptyState;
@@ -390,15 +397,14 @@ barcodeInput.addEventListener("keydown", (e) => {
   }
 });
 
-
-
 document.getElementById("foodlog-date").innerHTML = formattedDate;
-const loggedItemsList = document.getElementById("logged-items-list");
-const crearAllFoodLog = document.getElementById("clear-foodlog");
 
-displayLoggedMeals(loggedItemsList ,crearAllFoodLog);
-displayWeeklyOverview();
-updateNutritionProgress();
+function refreshFoodLogUI() {
+    displayLoggedMeals(loggedItemsList, clearAllFoodLog);
+    displayWeeklyOverview();
+    updateNutritionProgress();
+};
+refreshFoodLogUI();
 
 document.addEventListener("click", (e) => {
   const btn = e.target.closest("#log-meal-btn");
@@ -451,12 +457,8 @@ document.addEventListener("click", (e) => {
   foodLog[today].totalFat += detailsMealCalories.perServing.fat;
 
   localStorage.setItem("foodLog", JSON.stringify(foodLog));
-
-  displayLoggedMeals(loggedItemsList ,crearAllFoodLog);
-  displayWeeklyOverview();
-  updateNutritionProgress();
+  refreshFoodLogUI();
 });
-
 
 crearAllFoodLog.addEventListener("click", () => {
   Swal.fire({
@@ -478,9 +480,7 @@ crearAllFoodLog.addEventListener("click", () => {
 
       localStorage.setItem("foodLog", JSON.stringify(foodLog));
 
-      displayLoggedMeals(loggedItemsList ,crearAllFoodLog);
-      displayWeeklyOverview();
-      updateNutritionProgress();
+      refreshFoodLogUI();
       Swal.fire({
         title: "Deleted!",
         text: "Your food log has been cleared.",
@@ -516,9 +516,7 @@ document.addEventListener("click", (e) => {
 
   localStorage.setItem("foodLog", JSON.stringify(foodLog));
 
-  displayLoggedMeals(loggedItemsList ,crearAllFoodLog);
-  displayWeeklyOverview();
-  updateNutritionProgress();
+  refreshFoodLogUI();
   Swal.fire({
     position: "bottom-end",
     text: "Item removed from log",
@@ -531,17 +529,13 @@ document.addEventListener("click", (e) => {
 });
 
 
-const logMealShortcut = document.getElementById("log-meal-shortcut");
-const scanProductShortcut = document.getElementById("scan-product-shortcut");
-const customEntryShortcut = document.getElementById("custom-entry-shortcut");
-
 logMealShortcut.addEventListener("click", () => {
-  showPage(0); 
+  showPage(0);
   location.hash = "#meals";
 });
 
 scanProductShortcut.addEventListener("click", () => {
-  showPage(1); 
+  showPage(1);
   location.hash = "#products";
 
   setTimeout(() => {
@@ -549,6 +543,102 @@ scanProductShortcut.addEventListener("click", () => {
   }, 100);
 });
 
+
 customEntryShortcut.addEventListener("click", () => {
   openCustomFoodModal();
 });
+
+function closeCustomFoodModal() {
+  modal.style.display = "none";
+  foodName.value = "";
+  foodCalories.value = "";
+  foodProtein.value = "";
+  foodCarbs.value = "";
+  foodFat.value = "";
+}
+
+document
+  .getElementById("cancel-custom-food")
+  .addEventListener("click", closeCustomFoodModal);
+document
+  .getElementById("close-custom-food")
+  .addEventListener("click", closeCustomFoodModal);
+
+modal.addEventListener("click", (e) => {
+  if (e.target === modal) {
+    closeCustomFoodModal();
+  }
+});
+
+document.getElementById("save-custom-food").addEventListener("click", () => {
+  const name = foodName.value.trim();
+  const calories = +foodCalories.value;
+  const protein = +foodProtein.value;
+  const carbs = +foodCarbs.value;
+  const fat = +foodFat.value;
+  if (!name) {
+    alert("Please enter food name");
+    return;
+  }
+  addCustomFood({
+    name,
+    calories,
+    protein,
+    carbs,
+    fat,
+  });
+  closeCustomFoodModal();
+});
+
+function openCustomFoodModal() {
+  modal.style.display = "flex";
+}
+
+function addCustomFood(food) {
+  const today = new Date().toISOString().split("T")[0];
+  let foodLog = JSON.parse(localStorage.getItem("foodLog")) || {};
+  if (!foodLog[today]) {
+    foodLog[today] = {
+      totalCalories: 0,
+      totalProtein: 0,
+      totalCarbs: 0,
+      totalFat: 0,
+      meals: [],
+    };
+  }
+
+  foodLog[today].meals.push({
+    id: Date.now(),
+    name: food.name,
+    thumbnail: "https://placehold.co/100x100?text=Food",
+
+    nutrition: {
+      calories: food.calories,
+      protein: food.protein,
+      carbs: food.carbs,
+      fat: food.fat,
+    },
+
+    loggedAt: new Date().toISOString(),
+    isCustom: true,
+  });
+
+  foodLog[today].totalCalories += food.calories;
+  foodLog[today].totalProtein += food.protein;
+  foodLog[today].totalCarbs += food.carbs;
+  foodLog[today].totalFat += food.fat;
+
+  localStorage.setItem("foodLog", JSON.stringify(foodLog));
+
+  refreshFoodLogUI();
+
+  Swal.fire({
+    position: "bottom-end",
+    text: "Custom food added",
+    showConfirmButton: false,
+    background: "#2563eb",
+    color: "#fff",
+    width: "280px",
+    timer: 1000,
+  });
+}

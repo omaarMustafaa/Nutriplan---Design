@@ -1,4 +1,3 @@
-
 const today = new Date();
 export const formattedDate = today.toLocaleDateString("en-US", {
   weekday: "long",

@@ -1,6 +1,13 @@
 import { getDetailsCalories } from "../api/mealdb.js";
 
 const headerTitle = document.getElementById("headerTitle");
+
+const searchFiltersSection = document.getElementById("search-filters-section");
+const mealCategoriesSection = document.getElementById(
+  "meal-categories-section",
+);
+const allRecipesSection = document.getElementById("all-recipes-section");
+
 export function changeHeader(title, description) {
   headerTitle.innerHTML = `
     <h1 class="text-2xl font-bold text-gray-900">
@@ -575,12 +582,6 @@ export async function displayMealDetailsByID(meal, inner, detailsMealCalories) {
   return detailsMealCalories;
 }
 
-const searchFiltersSection = document.getElementById("search-filters-section");
-const mealCategoriesSection = document.getElementById(
-  "meal-categories-section",
-);
-const allRecipesSection = document.getElementById("all-recipes-section");
-
 export function displayMainSection() {
   allRecipesSection.style.display = "block";
   mealCategoriesSection.style.display = "block";
@@ -936,153 +937,4 @@ function updateBar(type, value, max, unit) {
 
     bar.className = `${colors[type]} h-2.5 rounded-full`;
   }
-}
-
-export function openCustomFoodModal() {
-  Swal.fire({
-    title: `
-      <div class="flex items-center justify-center gap-2">
-        <i class="fa-solid fa-bowl-food text-emerald-600"></i>
-        <span>Add Custom Food</span>
-      </div>
-    `,
-    width: 520,
-    confirmButtonText: `
-      Add Food
-    `,
-    cancelButtonText: `
-      Cancel
-    `,
-    showCancelButton: true,
-
-    confirmButtonColor: "#3085d6",
-    cancelButtonColor: "#d33",
-    reverseButtons: true,
-    focusConfirm: false,
-    html: `
-      <div class="space-y-4 text-left mt-4">
-        <div>
-          <label class="block text-sm font-semibold text-gray-700 mb-2">
-            Food Name
-          </label>
-          <input
-            id="food-name"
-            type="text"
-            placeholder="Example: Chicken Breast"
-            class="swal2-input !w-full !m-0 !rounded-xl"
-          >
-        </div>
-        <div>
-          <label class="block text-sm font-semibold text-gray-700 mb-2">
-            Calories (kcal)
-          </label>
-          <input
-            id="food-calories"
-            type="number"
-            placeholder="250"
-            class="swal2-input !w-full !m-0 !rounded-xl"
-          >
-        </div>
-        <div>
-          <label class="block text-sm font-semibold text-gray-700 mb-2">
-            Protein (g)
-          </label>
-          <input
-            id="food-protein"
-            type="number"
-            placeholder="30"
-            class="swal2-input !w-full !m-0 !rounded-xl"
-          >
-        </div>
-        <div>
-          <label class="block text-sm font-semibold text-gray-700 mb-2">
-            Carbs (g)
-          </label>
-          <input
-            id="food-carbs"
-            type="number"
-            placeholder="15"
-            class="swal2-input !w-full !m-0 !rounded-xl"
-          >
-        </div>
-        <div>
-          <label class="block text-sm font-semibold text-gray-700 mb-2">
-            Fat (g)
-          </label>
-          <input
-            id="food-fat"
-            type="number"
-            placeholder="8"
-            class="swal2-input !w-full !m-0 !rounded-xl"
-          >
-        </div>
-      </div>
-    `,
-    preConfirm: () => {
-      const name = document.getElementById("food-name").value.trim();
-      const calories = +document.getElementById("food-calories").value;
-      const protein = +document.getElementById("food-protein").value;
-      const carbs = +document.getElementById("food-carbs").value;
-      const fat = +document.getElementById("food-fat").value;
-      if (!name) {
-        Swal.showValidationMessage("Please enter food name");
-        return false;
-      }
-      return {
-        name,
-        calories,
-        protein,
-        carbs,
-        fat,
-      };
-    },
-  }).then((result) => {
-    if (!result.isConfirmed) return;
-    addCustomFood(result.value);
-  });
-}
-function addCustomFood(food) {
-  const loggedItemsList = document.getElementById("logged-items-list");
-  const clearAllFoodLog = document.getElementById("clear-foodlog");
-  const today = new Date().toISOString().split("T")[0];
-  let foodLog = JSON.parse(localStorage.getItem("foodLog")) || {};
-  if (!foodLog[today]) {
-    foodLog[today] = {
-      totalCalories: 0,
-      totalProtein: 0,
-      totalCarbs: 0,
-      totalFat: 0,
-      meals: [],
-    };
-  }
-  foodLog[today].meals.push({
-    id: Date.now(),
-    name: food.name,
-    thumbnail: "https://placehold.co/100x100?text=Food",
-    nutrition: {
-      calories: food.calories,
-      protein: food.protein,
-      carbs: food.carbs,
-      fat: food.fat,
-    },
-    loggedAt: new Date().toISOString(),
-    isCustom: true,
-  });
-  foodLog[today].totalCalories += food.calories;
-  foodLog[today].totalProtein += food.protein;
-  foodLog[today].totalCarbs += food.carbs;
-  foodLog[today].totalFat += food.fat;
-
-  localStorage.setItem("foodLog", JSON.stringify(foodLog));
-  displayLoggedMeals(loggedItemsList, clearAllFoodLog);
-  displayWeeklyOverview();
-
-  Swal.fire({
-    position: "bottom-end",
-    background: "#2563eb",
-    color: "#fff",
-    text: "Custom food added",
-    showConfirmButton: false,
-    timer: 1200,
-  });
 }
