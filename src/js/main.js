@@ -76,6 +76,7 @@ const lookupBarcodeBtn = document.getElementById("lookup-barcode-btn");
 const loggedItemsList = document.getElementById("logged-items-list");
 const crearAllFoodLog = document.getElementById("clear-foodlog");
 const logMealShortcut = document.getElementById("log-meal-shortcut");
+
 const scanProductShortcut = document.getElementById("scan-product-shortcut");
 const customEntryShortcut = document.getElementById("custom-entry-shortcut");
 const foodName = document.getElementById("food-name");
@@ -85,7 +86,6 @@ const foodCarbs = document.getElementById("food-carbs");
 const foodFat = document.getElementById("food-fat");
 const clearAllFoodLog = document.getElementById("clear-foodlog");
 const modal = document.getElementById("custom-food-modal");
-
 
 let allRecipesArr = [];
 let productCategories = [];
@@ -191,7 +191,7 @@ listViewBtn.addEventListener("click", (e) => {
 });
 
 searchInput.addEventListener("input", async (e) => {
-  const search = this.value.trim();
+  const search = e.target.value.trim();
   if (search === "") {
     initAllRecipes();
     return;
@@ -234,7 +234,6 @@ recipesGrid.addEventListener("click", async (e) => {
   );
   location.hash = "mealdetails";
 });
-
 
 function openSidebar() {
   sidebar.classList.add("open");
@@ -400,32 +399,60 @@ barcodeInput.addEventListener("keydown", (e) => {
 document.getElementById("foodlog-date").innerHTML = formattedDate;
 
 function refreshFoodLogUI() {
-    displayLoggedMeals(loggedItemsList, clearAllFoodLog);
-    displayWeeklyOverview();
-    updateNutritionProgress();
+  displayLoggedMeals(loggedItemsList, clearAllFoodLog);
+  displayWeeklyOverview();
+  updateNutritionProgress();
 };
 refreshFoodLogUI();
 
+let currentMeal = null;
 document.addEventListener("click", (e) => {
   const btn = e.target.closest("#log-meal-btn");
   if (!btn) return;
+
   const mealId = btn.dataset.mealId;
+  currentMeal = allRecipesArr.find((item) => item.id == mealId);
+  if (!currentMeal) return;
+  document.querySelector("#log-meal-modal img").src = currentMeal.thumbnail;
+  document.querySelector("#log-meal-modal img").alt = currentMeal.name;
+  document.querySelector("#log-meal-modal h3").textContent = "Log This Meal";
+  document.querySelector("#log-meal-modal .text-gray-500.text-sm").textContent =
+    currentMeal.name;
+  document.getElementById("modal-calories").textContent =
+    detailsMealCalories.perServing.calories;
 
-  const meal = allRecipesArr.find((item) => item.id == mealId);
-  if (!meal) return;
+  document.getElementById("modal-protein").textContent =
+    detailsMealCalories.perServing.protein + "g";
 
-  Swal.fire({
-    icon: "success",
-    title: "Meal Logged!",
-    html: `
-    <div>${meal.name} (1 serving) has been added to your daily log.</div>
-    <div style="margin-top:8px; color:#16a34a; font-weight:600;">
-       + ${detailsMealCalories.perServing.calories} kcal
-    </div>
-  `,
-    showConfirmButton: false,
-    timer: 1500,
-  });
+  document.getElementById("modal-carbs").textContent =
+    detailsMealCalories.perServing.carbs + "g";
+
+  document.getElementById("modal-fat").textContent =
+    detailsMealCalories.perServing.fat + "g";
+
+  document.getElementById("meal-servings").value = 1;
+
+  document.getElementById("log-meal-modal").style.display = "flex";
+});
+
+const logMealModal = document.getElementById("log-meal-modal");
+function closeLogMealModal() {
+  logMealModal.style.display = "none";
+}
+
+document
+  .getElementById("cancel-log-meal")
+  .addEventListener("click", closeLogMealModal);
+
+logMealModal.addEventListener("click", (e) => {
+  if (e.target === logMealModal) {
+    closeLogMealModal();
+  }
+});
+
+document.getElementById("confirm-log-meal").addEventListener("click", (e) => {
+  const servings = +document.getElementById("meal-servings").value || 1;
+
   const today = new Date().toISOString().split("T")[0];
 
   let foodLog = JSON.parse(localStorage.getItem("foodLog")) || {};
@@ -441,23 +468,61 @@ document.addEventListener("click", (e) => {
   }
 
   foodLog[today].meals.push({
-    ...meal,
+    ...currentMeal,
+
     nutrition: {
-      calories: detailsMealCalories.perServing.calories,
-      protein: detailsMealCalories.perServing.protein,
-      carbs: detailsMealCalories.perServing.carbs,
-      fat: detailsMealCalories.perServing.fat,
+      calories: detailsMealCalories.perServing.calories * servings,
+
+      protein: detailsMealCalories.perServing.protein * servings,
+
+      carbs: detailsMealCalories.perServing.carbs * servings,
+
+      fat: detailsMealCalories.perServing.fat * servings,
     },
+
+    servings,
+
     loggedAt: new Date().toISOString(),
   });
 
-  foodLog[today].totalCalories += detailsMealCalories.perServing.calories;
-  foodLog[today].totalProtein += detailsMealCalories.perServing.protein;
-  foodLog[today].totalCarbs += detailsMealCalories.perServing.carbs;
-  foodLog[today].totalFat += detailsMealCalories.perServing.fat;
+  foodLog[today].totalCalories +=
+    detailsMealCalories.perServing.calories * servings;
+
+  foodLog[today].totalProtein +=
+    detailsMealCalories.perServing.protein * servings;
+
+  foodLog[today].totalCarbs += detailsMealCalories.perServing.carbs * servings;
+
+  foodLog[today].totalFat += detailsMealCalories.perServing.fat * servings;
 
   localStorage.setItem("foodLog", JSON.stringify(foodLog));
+
   refreshFoodLogUI();
+
+  closeLogMealModal();
+  Swal.fire({
+    icon: "success",
+    title: "Meal Logged!",
+    html: `
+    <div>${currentMeal.name} (${servings} serving${servings > 1 ? "s" : ""}) has been added to your daily log.</div>
+    <div style="margin-top:8px; color:#16a34a; font-weight:600;">
+       + ${detailsMealCalories.perServing.calories * servings} kcal
+    </div>
+  `,
+    showConfirmButton: false,
+    timer: 1500,
+  });
+  
+});
+
+const servingsInput = document.getElementById("meal-servings");
+document.getElementById("increase-servings").addEventListener("click", () => {
+  servingsInput.value = (+servingsInput.value + 0.5).toFixed(1);
+});
+document.getElementById("decrease-servings").addEventListener("click", () => {
+  if (+servingsInput.value > 0.5) {
+    servingsInput.value = (+servingsInput.value - 0.5).toFixed(1);
+  }
 });
 
 crearAllFoodLog.addEventListener("click", () => {
@@ -528,8 +593,14 @@ document.addEventListener("click", (e) => {
   });
 });
 
-
 logMealShortcut.addEventListener("click", () => {
+  showPage(0);
+  location.hash = "#meals";
+});
+
+document.addEventListener("click", (e) => {
+  const btn = e.target.closest("#logMealShortcutToday");
+  if (!btn) return;
   showPage(0);
   location.hash = "#meals";
 });
@@ -543,6 +614,16 @@ scanProductShortcut.addEventListener("click", () => {
   }, 100);
 });
 
+document.addEventListener("click", (e) => {
+  const btn = e.target.closest("#scanProductShortcutToday");
+  if (!btn) return;
+  showPage(1);
+  location.hash = "#products";
+
+  setTimeout(() => {
+    barcodeInput.focus();
+  }, 100);
+});
 
 customEntryShortcut.addEventListener("click", () => {
   openCustomFoodModal();

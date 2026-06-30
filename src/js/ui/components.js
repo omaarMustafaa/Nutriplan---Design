@@ -321,7 +321,7 @@ export async function displayMealDetailsByID(meal, inner, detailsMealCalories) {
       </span>
     `,
     )
-    .join("");
+    .join(" ");
   const videoId = meal.youtube.split("v=")[1];
   const embedUrl = `https://www.youtube.com/embed/${videoId}`;
 
@@ -358,7 +358,7 @@ export async function displayMealDetailsByID(meal, inner, detailsMealCalories) {
                     >${meal.area}</span
                   >
                   <span
-                    class="px-3 py-1 bg-purple-500 text-white text-sm font-semibold rounded-full ${meal.tags.length === 0 ? "hidden" : ""}"
+                     class="flex flex-wrap gap-2 ${meal.tags.length === 0 ? "hidden" : ""}"
                     >${tagsArr}</span
                   >
                 </div>
@@ -580,7 +580,7 @@ export async function displayMealDetailsByID(meal, inner, detailsMealCalories) {
       location.hash = "home";
     });
   return detailsMealCalories;
-}
+};
 
 export function displayMainSection() {
   allRecipesSection.style.display = "block";
@@ -751,13 +751,25 @@ export function displayProudectsByCategory(arr, inner) {
 export function emptyLogged() {
   return `
     <div class="text-center py-8 text-gray-500">
+                  <div class="w-20 h-20 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4">
                   <i
-                    class="fa-solid fa-utensils text-4xl mb-3 text-gray-300"
+                  class="fa-solid fa-utensils text-3xl mb-3 text-gray-300"
                   ></i>
-                  <p class="font-medium">No meals logged today</p>
+                  </div>
+                  <p class="font-medium">No food logged today</p>
                   <p class="text-sm">
-                    Add meals from the Meals page or scan products
+                    Start tracking your nutrition by logging meals or scanning products
                   </p>
+                  <div class="flex justify-center gap-3 p-5">
+                  <button id="logMealShortcutToday" class="inline-flex items-center gap-2 px-4 py-2 bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 transition-all">
+                  <i class="fa-solid fa-plus"></i>
+                  Browse Recipes
+                  </button>
+                  <button id="scanProductShortcutToday" class="nav-link inline-flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-all">
+                  <i class="fa-solid fa-barcode"></i>
+                  Scan Product
+                  </button>
+                  </div>
                 </div>`;
 }
 
